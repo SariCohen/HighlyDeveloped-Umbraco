@@ -1,0 +1,170 @@
+﻿@inherits Umbraco.Web.Mvc.UmbracoViewPage<HighlyDeveloped.Core.ViewModel.LoginViewModel>
+
+@{
+    Html.EnableClientValidation();
+    Html.EnableUnobtrusiveJavaScript();
+
+    var myUser = System.Web.Security.Membership.GetUser();
+}
+
+<!-- Bootstrap Icons (אם אין לך כבר בפרויקט) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<style>
+    body {
+        background: #f8fafc; /* 👈 לא לבן חלק - נותן הפרדה עדינה */
+    }
+
+    .login-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* 🎯 הכרטיס - יותר בולט */
+    .login-card {
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff; /* לבן חד */
+        border-radius: 18px;
+        /* 👇 זה מה שעושה את ההבדל */
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+        padding: 30px;
+        transition: 0.3s;
+    }
+
+        .login-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.16);
+        }
+
+    .login-title {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #075985;
+        font-weight: 600;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+    }
+
+        .form-control:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 0.2rem rgba(14,165,233,0.25);
+        }
+
+    .btn-login {
+        width: 100%;
+        border-radius: 10px;
+        background-color: #0ea5e9;
+        color: white;
+        border: none;
+        transition: 0.3s;
+        padding: 10px;
+        font-weight: 500;
+    }
+
+        .btn-login:hover {
+            background-color: #0284c7;
+        }
+
+    .login-links {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 18px;
+        font-size: 14px;
+    }
+
+        .login-links a {
+            color: #075985;
+            text-decoration: none;
+        }
+
+            .login-links a:hover {
+                text-decoration: underline;
+            }
+
+    /* 👤 מצב מחובר */
+    .logged-box {
+        text-align: center;
+        padding: 35px;
+        background: #ffffff;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+    }
+
+    .logout-btn {
+        margin-top: 15px;
+    }
+</style>
+
+@if (Umbraco.MemberIsLoggedOn())
+{
+    <div class="login-wrapper">
+        <div class="login-card logged-box">
+            <i class="fa fa-user-circle fa-3x mb-3" style="color:#0ea5e9;"></i>
+
+            @if (myUser != null)
+            {
+                <p><strong>Logged in as:</strong> @myUser.UserName</p>
+            }
+
+            <a href="/logout" class="btn btn-danger logout-btn">
+                <i class="fa fa-sign-out-alt"></i> Log Out
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="login-wrapper">
+        <div class="login-card">
+
+            <h3 class="login-title">
+                <i class="fa fa-lock"></i> Login
+            </h3>
+
+            @using (Html.BeginUmbracoForm<HighlyDeveloped.Core.Controllers.LoginController>("HandleLogin"))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary()
+
+                <div class="form-group mb-3">
+                    @Html.LabelFor(m => m.UserName)
+                    @Html.TextBoxFor(m => m.UserName, new
+                    {
+                        @class = "form-control",
+                        placeholder = "Username"
+                    })
+                </div>
+
+                <div class="form-group mb-3">
+                    @Html.LabelFor(m => m.Password)
+                    @Html.PasswordFor(m => m.Password, new
+                    {
+                        @class = "form-control",
+                        placeholder = "Password"
+                    })
+                </div>
+
+                @Html.HiddenFor(m => m.RedirectUrl)
+
+                <button type="submit" class="btn btn-login">
+                    <i class="fa fa-sign-in-alt"></i> Login
+                </button>
+            }
+
+            <div class="login-links">
+                <a href="/forgotten-password/">Forgot Password</a>
+                <a href="/register/">Not registered?</a>
+            </div>
+
+        </div>
+    </div>
+}

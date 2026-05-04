@@ -1,0 +1,22 @@
+﻿@inherits Umbraco.Web.Mvc.UmbracoViewPage<ContentModels.ContentPage>
+@using ContentModels = Umbraco.Web.PublishedModels
+@{
+	Layout = "Main.cshtml";
+	
+    var heroOverlayColor = Model.Value<string>("heroOverlayColor");
+}
+@Html.Partial("Hero")
+
+@if(!string.IsNullOrEmpty("heroOverlayColor")){
+
+    <style>
+        .home-hero > .overlay{
+            background-color: #@heroOverlayColor;
+            opacity : 0.5;
+        }
+       
+    </style>
+}
+
+
+@Html.GetGridHtml(Model, "gridContent")

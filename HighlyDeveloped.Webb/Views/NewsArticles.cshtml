@@ -1,0 +1,314 @@
+﻿@inherits Umbraco.Web.Mvc.UmbracoViewPage<ContentModels.NewsArticles>
+@using ContentModels = Umbraco.Web.PublishedModels
+@using Umbraco.Core.PropertyEditors.ValueConverters
+
+@{
+    Layout = "main.cshtml";
+}
+
+@{
+    var articles = Umbraco.ContentAtRoot().DescendantsOrSelfOfType("newsArticles").FirstOrDefault();
+    var news = articles.Children;
+
+    var currentCategory = Request.QueryString["cat"];
+
+    if (!string.IsNullOrEmpty(currentCategory))
+    {
+        news = articles.Children.Where(w => w.Value<string[]>("newsCategories").Contains(currentCategory));
+    }
+
+    const int pageSize = 2;
+
+    var numPages = (int)Math.Ceiling((double)news.Count() / (double)pageSize);
+
+    var selectedPage = 1;
+
+    if (!string.IsNullOrEmpty(Request.QueryString["page"]))
+    {
+        int.TryParse(Request.QueryString["page"], out selectedPage);
+
+        if (selectedPage <= 0 || selectedPage > numPages)
+        {
+            selectedPage = 1;
+        }
+    }
+
+    news = news.Skip((selectedPage - 1) * pageSize).Take(pageSize).ToList();
+
+    var heroOverlayColor = Model.Value<string>("heroOverlayColor");
+
+    var tags = articles.Children.Select(w => w.Value<string[]>("newsCategories"));
+    var categoryList = new List<string>();
+
+    foreach (var tagArray in tags)
+    {
+        foreach (var tag in tagArray)
+        {
+            if (!categoryList.Contains(tag))
+            {
+                categoryList.Add(tag);
+            }
+        }
+    }
+}
+
+@section head
+{
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        .card-horizontal {
+            display: flex;
+            align-items: stretch;
+        }
+
+        /* 📰 Article cards */
+        .news-card {
+            margin-top: 0 !important;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+            min-height: 160px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .news-card:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+        }
+
+        .news-card img {
+            width: 160px;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .news-card .card-body {
+            padding: 20px;
+        }
+
+        .news-card .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .news-card .card-text {
+            line-height: 1.6;
+        }
+
+        /* 📄 Pagination */
+        .pagination-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .pagination .page-link {
+            border-radius: 0;
+            margin: 0 4px;
+            transition: 0.2s;
+        }
+
+        .pagination .page-link:hover {
+            transform: scale(1.1);
+        }
+
+        .pagination .active .page-link {
+            background-color: #0ea5e9;
+            color: white;
+        }
+
+        .pagination .page-item:first-child .page-link {
+            border-top-left-radius: 20px;
+            border-bottom-left-radius: 20px;
+        }
+
+        .pagination .page-item:last-child .page-link {
+            border-top-right-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .pagination .page-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 38px;   /* אחיד לכל הכפתורים */
+            min-width: 38px;
+            line-height: 1;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            opacity: 0.5;
+        }
+
+        /* 📚 Categories */
+        .category-box {
+            background: #e0f2fe;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .category-box h3 {
+            color: #075985;
+            margin-bottom: 20px;
+        }
+
+        .category-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .category-list li {
+            margin-bottom: 10px;
+        }
+
+        .category-list a {
+            display: block;
+            padding: 10px;
+            border-radius: 10px;
+            background: #bae6fd;
+            color: #033c5a;
+            text-decoration: none;
+            transition: 0.25s;
+        }
+
+        .category-list a:hover {
+            background: #7dd3fc;
+            transform: translateX(5px);
+        }
+
+        .category-list .active a {
+            background: #0ea5e9;
+            color: white;
+            font-weight: bold;
+        }
+
+        .clear-btn {
+            margin-top: 15px;
+            width: 100%;
+            border-radius: 10px;
+
+            background-color: #075985; /* כמו הכותרת */
+            color: #e0f2fe;            /* טקסט בהיר */
+            border: none;
+
+            transition: 0.3s;
+        }
+
+        .clear-btn:hover {
+            background-color: #0ea5e9;
+            color: white;
+        }
+
+        /* ✨ Animation */
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+}
+
+@Html.Partial("Hero")
+
+@if (!string.IsNullOrEmpty(heroOverlayColor))
+{
+    <style>
+        .home-hero > .overlay {
+            background-color: #@heroOverlayColor;
+            opacity: 0.5;
+        }
+    </style>
+}
+
+<div class="container">
+    <div class="row">
+
+        <!-- 📰 Articles -->
+        <div class="col-md-8">
+            @foreach (var article in news.OrderByDescending(o => o.Value<DateTime>("postDate")))
+            {
+                var imgCropper = article.Value<ImageCropperValue>("image");
+                var imgUrl = imgCropper.Src + imgCropper.GetCropUrl("thumb");
+
+                <div class="card news-card mt-3 mb-3">
+                    <a class="text-decoration-none text-dark" href="@article.Url">
+                        <div class="card-horizontal">
+                            <img src="@imgUrl" />
+                            <div class="card-body">
+                                <h5 class="card-title">@article.Name</h5>
+                                <p class="card-text">@article.Value("leadIn")</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+
+            @if (numPages > 1)
+            {
+                <div class="pagination-wrapper">
+                    <ul class="pagination">
+
+                        <li class="page-item @(selectedPage <= 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               href="@(Model.Url + "?page=" + (selectedPage - 1) + (string.IsNullOrEmpty(currentCategory) ? "" : "&cat=" + currentCategory))">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+
+                        @for (int i = 1; i <= numPages; i++)
+                        {
+                            <li class="page-item @(selectedPage == i ? "active" : "")">
+                                <a class="page-link"
+                                   href="@(Model.Url + "?page=" + i + (string.IsNullOrEmpty(currentCategory) ? "" : "&cat=" + currentCategory))">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        <li class="page-item @(selectedPage >= numPages ? "disabled" : "")">
+                            <a class="page-link"
+                               href="@(Model.Url + "?page=" + (selectedPage + 1) + (string.IsNullOrEmpty(currentCategory) ? "" : "&cat=" + currentCategory))">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+            }
+        </div>
+
+        <!-- 📚 Categories -->
+        <div class="col-md-4">
+            <div class="category-box">
+                <h3><i class="fas fa-tags"></i> Categories</h3>
+
+                <ul class="category-list">
+                    @foreach (var category in categoryList.OrderBy(o => o))
+                    {
+                        var activeClass = category == currentCategory ? "active" : "";
+
+                        <li class="@activeClass">
+                            <a href="@Model.Url?cat=@category">
+                                <i class="fas fa-tag me-2"></i> @category
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <a href="@Model.Url" class="btn clear-btn">
+                    <i class="fas fa-times"></i> Clear Filter
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>

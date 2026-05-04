@@ -1,0 +1,185 @@
+﻿@inherits Umbraco.Web.Mvc.UmbracoViewPage<ContentModels.Search>
+@using ContentModels = Umbraco.Web.PublishedModels;
+@using Umbraco.Core.PropertyEditors.ValueConverters
+@{
+    Layout = "main.cshtml";
+
+    var heroImage = Model.Value<IPublishedContent>("heroImage")?.Url ?? "";
+    var heroOverlayColor = Model.Value<string>("heroOverlayColor");
+
+    var searchQuery = Request.QueryString["query"];
+    IEnumerable<PublishedSearchResult> searchResults;
+    var resultsCount = 0;
+
+    //Do we have a search?
+    if (!string.IsNullOrEmpty(searchQuery))
+    {
+        //Ask Umbraco to search for the term and give me the results
+        searchResults = Umbraco.ContentQuery.Search(searchQuery, string.Empty, "InternalIndex")
+                            .Where(w => w.Content.IsDocumentType("newsArticle"));
+
+        resultsCount = searchResults != null && searchResults.Any() ? searchResults.Count() : 0;
+    }
+    else
+    {
+        searchResults = null;
+    }
+
+}
+
+@if (!string.IsNullOrEmpty(heroOverlayColor))
+{
+
+    <style>
+        .home-hero{
+            background: no-repeat center center;
+            background-attachment: scroll;
+            position: relative;
+            background-size: cover;
+            color: white;
+        }
+        .home-hero > .overlay {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(40, 45, 60, 0.80);
+            z-index: 1;
+        }
+        .home-hero > .inner {
+            position: relative;
+            z-index: 2;
+        }
+        .home-hero > .overlay {
+                background-color: #@heroOverlayColor;
+                opacity: 0.5;
+        }
+        .search-card {
+            transition: 0.2s ease;
+            border: 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+        .search-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .search-title {
+            font-weight: 600;
+        }
+
+        .no-results {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+    </style>
+}
+
+<!-- Render the search box -->
+<header class="jumbotron jumbotron-fluid home-hero" style="background-image:url('@heroImage')">
+    <div class="overlay"></div>
+    <div class="inner">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 col-md-10 mx-auto" style="max-width: 420px;">
+                    <h1 class="mb-3">Search</h1>
+                    <form action="@Model.Url" method="get">
+                        <div class="input-group mx-auto">
+                            <input type="text"
+                                   name="query"
+                                   class="form-control"
+                                   placeholder="Search..."
+                                   value="@searchQuery">
+
+                            <div class="input-group-append">
+                                <button class="btn btn-dark" type="submit">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </div>
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</header>
+<section class="container my-5">
+
+    @if (!string.IsNullOrEmpty(searchQuery))
+    {
+        <div class="mb-4">
+            <h4 class="font-weight-bold">
+                Results for: <span class="text-primary">@searchQuery</span>
+            </h4>
+
+            <p class="text-muted">
+                @resultsCount result(s) found
+            </p>
+        </div>
+
+        if (searchResults == null || resultsCount == 0)
+        {
+            <div class="no-results">
+                <h5>No results found</h5>
+                <p>Try searching with different keywords.</p>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var result in searchResults)
+                {
+                    var item = result.Content;
+
+                    var imgCropper = item.Value<ImageCropperValue>("image");
+                    var imgUrl = imgCropper.Src + imgCropper.GetCropUrl("thumb");
+
+                    <div class="col-md-6 col-lg-5 mb-4">
+
+                        <div class="card search-card h-100">
+
+                            <div class="d-flex flex-row" style="min-height:160px;">
+
+                                <!-- LEFT CONTENT -->
+                                <div class="card-body d-flex flex-column justify-content-between" style="flex: 1;">
+                                    <div>
+                                        <h5 class="search-title">@item.Name</h5>
+
+                                        <p class="text-muted small">
+                                            @(item.Value<string>("excerpt") ?? "Click to read more...")
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <a href="@item.Url" class="btn btn-sm btn-outline-dark">
+                                            Read more →
+                                        </a>
+                                    </div>
+                                </div>
+                              
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-center text-muted">
+            <h4>Start searching</h4>
+            <p>Type something above to see results</p>
+        </div>
+    }
+
+</section>
+

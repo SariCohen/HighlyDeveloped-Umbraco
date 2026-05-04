@@ -1,0 +1,74 @@
+﻿@model HighlyDeveloped.Core.ViewModel.ContactFormViewModel
+@using HighlyDeveloped.Core.Controllers
+@{
+    Html.EnableClientValidation();
+    Html.EnableUnobtrusiveJavaScript();
+}
+@if (!string.IsNullOrEmpty(Model.RecaptchaSiteKey))
+{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        window.onload = function () {
+            grecaptcha.ready(function () {
+                grecaptcha.execute('@Model.RecaptchaSiteKey',
+                    { action: 'contact_us' })
+                    .then(function (token) { $('#GoogleCaptchaToken').val(token) });
+
+            });
+        };
+    </script>
+}
+@if ((string)TempData["status"] == "Ok")
+{
+    <text>
+        <div class="container">
+            <div class="row">
+                <div class="col text-center p-5">
+                    <i class="far fa-5x fa-thumbs-up"></i>
+                    <div class="fs-1">
+                        Thanks for your comments.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </text>
+}
+else
+{
+    using (Html.BeginUmbracoForm<ContactController>("HandleContactForm"))
+    {
+        @Html.ValidationSummary()
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label for="your-name-textbox">Your Name *</label>
+            <span class="field-validation-valid" data-valmsg-for="Name" data-valmsg-replace="true"></span>
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control form-control-lg", placeholder = "Your name", maxlength = "80" })
+        </div>
+
+        <div class="form-group">
+            <label for="your-emailAddress-textbox">Your Email *</label>
+            <span class="field-validation-valid" data-valmsg-for="Email" data-valmsg-replace="true"></span>
+            @Html.TextBoxFor(m => m.EmailAddress, new { @class = "form-control form-control-lg", placeholder = "Your email address", maxlength = "255" })
+        </div>
+
+        <div class="form-group">
+            <label for="your-name-textbox">Subject For Enqury</label>
+            <span class="field-validation-valid" data-valmsg-for="Name" data-valmsg-replace="true"></span>
+            @Html.TextBoxFor(m => m.Subject, new { @class = "form-control form-control-lg", placeholder = "Subject for enqury", maxlength = "500" })
+        </div>
+
+        <div class="form-group">
+            <label for="your-name-textbox">Comments</label>
+            <span class="field-validation-valid" data-valmsg-for="Name" data-valmsg-replace="true"></span>
+            @Html.TextAreaFor(m => m.Comment, new { @class = "form-control form-control-lg", placeholder = "Your comments", maxlength = "255" })
+        </div>
+
+        <input type="hidden" name="GoogleCaptchaToken" id="GoogleCaptchaToken" />
+
+        <div class="form-group">
+            <button class="btn btn-outline-primary btn-lg" type="submit">Send</button>
+        </div>
+    }
+}
+

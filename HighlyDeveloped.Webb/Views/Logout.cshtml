@@ -1,0 +1,9 @@
+﻿@inherits Umbraco.Web.Mvc.UmbracoViewPage
+@using ContentModels = Umbraco.Web.PublishedModels;
+@{
+	Layout = null;
+	
+	Session.Clear();
+	FormsAuthentication.SignOut();
+	Response.Redirect("/");
+}

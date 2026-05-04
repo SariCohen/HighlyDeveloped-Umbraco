@@ -1,0 +1,152 @@
+﻿@inherits Umbraco.Web.Mvc.UmbracoViewPage<HighlyDeveloped.Core.ViewModel.AccountViewModel>
+@using HighlyDeveloped.Core.Controllers
+
+@{
+    Html.EnableClientValidation();
+    Html.EnableUnobtrusiveJavaScript();
+}
+
+<style>
+    .account-wrapper {
+        margin-top: 40px;
+    }
+
+    .account-title {
+        font-weight: 700;
+        margin-bottom: 25px;
+        color: #333;
+    }
+
+    .account-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        padding: 25px;
+        background: #fff;
+        margin-bottom: 20px;
+    }
+
+    .account-section-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #444;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 10px;
+    }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, #4a90e2, #357ab8);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        color: #fff;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .btn-primary-custom:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+    .status-message {
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        font-weight: 500;
+    }
+
+    .status-success {
+        background: #e7f7ee;
+        color: #1e7e34;
+    }
+</style>
+
+<div class="container account-wrapper">
+    <h2 class="account-title">Your Personal Details</h2>
+
+    @if (TempData["status"] != null)
+    {
+        <div class="status-message status-success">
+            @if ((string)TempData["status"] == "Updated Details")
+            {
+                <span>Your details have been updated successfully.</span>
+            }
+            else
+            {
+                <span>Your password has been changed successfully.</span>
+            }
+        </div>
+    }
+
+    <div class="row">
+
+        <!-- DETAILS CARD -->
+        <div class="col-md-6">
+            <div class="account-card">
+
+                <div class="account-section-title">Personal Details</div>
+
+                @Html.ValidationSummary()
+
+                @using (Html.BeginUmbracoForm<AccountController>("HandleUpdateDetails"))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Name)
+                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Name)
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Email)
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Email)
+                    </div>
+
+                    <button type="submit" name="update-button" class="btn btn-primary-custom w-100">
+                        Update Details
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- PASSWORD CARD -->
+        <div class="col-md-6">
+            <div class="account-card">
+
+                <div class="account-section-title">Change Password</div>
+
+                @using (Html.BeginUmbracoForm<AccountController>("HandlePasswordChange"))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.Name)
+                    @Html.HiddenFor(m => m.Email)
+                    @Html.HiddenFor(m => m.UserName)
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Password)
+                        @Html.PasswordFor(m => m.Password, new { @class = "form-control", autocomplete = "off" })
+                        @Html.ValidationMessageFor(m => m.Password)
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ConfirmPassword)
+                        @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", autocomplete = "off" })
+                        @Html.ValidationMessageFor(m => m.ConfirmPassword)
+                    </div>
+
+                    <button type="submit" name="password-button" class="btn btn-primary-custom w-100">
+                        Change Password
+                    </button>
+                }
+            </div>
+        </div>
+
+    </div>
+</div>

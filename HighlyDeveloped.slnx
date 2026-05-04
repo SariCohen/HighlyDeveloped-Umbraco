@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <BuildType Name="UAT" />
+  </Configurations>
+  <Project Path="HighlyDeveloped.Core/HighlyDeveloped.Core.csproj" Id="1cd28fef-b593-4e30-a883-024a8e4164bf" />
+  <Project Path="HighlyDeveloped.Webb/HighlyDeveloped.Web.csproj" Id="57089c6a-1678-4875-b548-8c5bc0736ee1" />
+</Solution>

@@ -1,0 +1,186 @@
+﻿@inherits Umbraco.Web.Mvc.UmbracoViewPage<HighlyDeveloped.Core.ViewModel.RegisterViewModel>
+@using HighlyDeveloped.Core.Controllers
+
+@{
+    Html.EnableClientValidation();
+    Html.EnableUnobtrusiveJavaScript();
+}
+
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .register-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 15px;
+    }
+
+    .register-card {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+        padding: 30px;
+        transition: 0.3s;
+    }
+
+        .register-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.16);
+        }
+
+    .register-title {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #075985;
+        font-weight: 600;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+    }
+
+        .form-control:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 0.2rem rgba(14,165,233,0.25);
+        }
+
+    .btn-register {
+        width: 100%;
+        border-radius: 10px;
+        background-color: #0ea5e9;
+        color: white;
+        border: none;
+        padding: 10px;
+        font-weight: 500;
+        transition: 0.3s;
+    }
+
+        .btn-register:hover {
+            background-color: #0284c7;
+        }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .validation-error {
+        font-size: 13px;
+        color: #dc2626;
+    }
+
+    /* הצלחה */
+    .success-box {
+        text-align: center;
+        padding: 40px;
+        background: #ffffff;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+    }
+
+        .success-box i {
+            color: #0ea5e9;
+            margin-bottom: 15px;
+        }
+
+    .success-text {
+        font-size: 1.5rem;
+        color: #075985;
+        font-weight: 600;
+    }
+
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 15px;
+        color: #075985;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+</style>
+
+@if ((string)TempData["status"] == "Ok")
+{
+    <div class="register-wrapper">
+        <div class="success-box">
+            <i class="far fa-5x fa-thumbs-up"></i>
+            <div class="success-text">
+                Thanks for your registration!
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="register-wrapper">
+        <div class="register-card">
+
+            <h3 class="register-title">
+                <i class="fa fa-user-plus"></i> Register
+            </h3>
+
+            @using (Html.BeginUmbracoForm<RegisterController>("HandleRegister"))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.FirstName)
+                    @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control" , placeholder = "First Name"})
+                    @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "validation-error" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.LastName)
+                    @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", placeholder = "Last Name"})
+                    @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "validation-error" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.EmailAddress)
+                    @Html.TextBoxFor(m => m.EmailAddress, new { @class = "form-control", type = "email", placeholder = "Email" })
+                    @Html.ValidationMessageFor(m => m.EmailAddress, "", new { @class = "validation-error" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.UserName)
+                    @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", placeholder = "User Name" })
+                    @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "validation-error" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Password)
+                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", autocomplete = "off", placeholder = "Password" })
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "validation-error" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ConfirmPassword)
+                    @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", autocomplete = "off", placeholder = "Confrim Password" })
+                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "validation-error" })
+                </div>
+
+                <button class="btn btn-register" type="submit">
+                    <i class="fa fa-check"></i> Register
+                </button>
+
+                <a href="/Login" class="back-link">
+                    <i class="fa fa-arrow-left"></i> Back To Login
+                </a>
+            }
+
+        </div>
+    </div>
+}
